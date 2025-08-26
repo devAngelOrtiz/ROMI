@@ -1,0 +1,29 @@
+services:
+  db:
+    container_name: ROMI-db
+    profiles: ["db"]
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ROMI
+      MONGO_INITDB_ROOT_PASSWORD: sercretPassword
+    volumes:
+      - mongo-data:/data/db
+      
+  api:
+    container_name: ROMI-api
+    build: .
+    volumes:
+      - ./src:/app/src      
+      - /app/node_modules 
+    ports:
+      - "3000:3000"
+    environment:
+      MONGO_URI: mongodb://ROMI:sercretPassword@db:27017/
+      PORT: 3000
+    profiles: ["api"]
+
+  
+volumes:
+  mongo-data:
