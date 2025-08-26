@@ -8,7 +8,6 @@ export class PatientRepository {
 	}
 
 	async findAll(): Promise<Patient[]> {
-		await PatientModel.deleteMany();
 		return await PatientModel.find();
   }
 

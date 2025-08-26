@@ -13,14 +13,14 @@ export class PatientService {
 
 	async create(patientData: Patient): Promise<Patient> {
 		try {
-      const patient = new PatientEntity(patientData);
+			const patient = new PatientEntity(patientData);
 
 			const patientSaved = (await this.repository.create(patient)) as Patient;
 
 			if (patient.medicalRecord) {
 				patient.medicalRecord.patient = patientSaved._id as string;
 				if (patient.medicalRecord.symptoms) {
-					const symptomsData:Symptom[] = await Promise.all(
+					const symptomsData: Symptom[] = await Promise.all(
 						patient.medicalRecord.symptoms.map(
 							async (patientSymptom: PatientSymptom) => {
 								const symptom: Symptom = new SymptomEntity({
@@ -30,10 +30,14 @@ export class PatientService {
 							}
 						)
 					);
-          patient.medicalRecord.symptoms.forEach((symptom,i) => symptom.symptom = symptomsData[i]);
+					patient.medicalRecord.symptoms.forEach(
+						(symptom, i) => (symptom.symptom = symptomsData[i])
+					);
 				}
 
-				patientSaved.medicalRecord = await this.medicalRecordRepo.create(patient.medicalRecord);
+				patientSaved.medicalRecord = await this.medicalRecordRepo.create(
+					patient.medicalRecord
+				);
 			}
 
 			return patientSaved;
